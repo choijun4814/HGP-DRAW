@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,3 +37,13 @@ jobs:
         with:
           name: HGPDraw-APK-build-${{ github.run_number }}
           path: HGPDraw-build-${{ github.run_number }}.apk
+      - name: Publish GitHub Release (앱 자동 업데이트용)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "build-${{ github.run_number }}" \
+            "HGPDraw-build-${{ github.run_number }}.apk" \
+            --repo "${{ github.repository }}" \
+            --title "빌드 #${{ github.run_number }}" \
+            --notes "HGP DRAW 자동 빌드 #${{ github.run_number }}" \
+            --latest
